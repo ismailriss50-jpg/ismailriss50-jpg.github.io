@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optic Montazah</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f1b30"><link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Optic Montazah: تطبيق بالعربية والفرنسية لتسيير زبناء محل نظارات: تسجيل قياس النظر وقياس العدسات اللاصقة واسم الطبيب والثمن والتسبيق والباقي، مع البحث بالاسم أو الهاتف. Optician client and prescription register.">
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#142227;--mut:#5f747c;--line:#d7e1e4;--acc:#0f6e78;--accink:#fff;--bad:#b3432b;--ok:#2c7a4b}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1719;--card:#172226;--ink:#e6eef0;--mut:#93a9b0;--line:#2b3b40;--acc:#4fb8c2;--accink:#06282c;--bad:#f08a70;--ok:#72c693}}
+:root[data-theme=light]{--bg:#f3f6f7;--card:#fff;--ink:#142227;--mut:#5f747c;--line:#d7e1e4;--acc:#0f6e78;--accink:#fff;--bad:#b3432b;--ok:#2c7a4b}
+:root[data-theme=dark]{--bg:#0f1719;--card:#172226;--ink:#e6eef0;--mut:#93a9b0;--line:#2b3b40;--acc:#4fb8c2;--accink:#06282c;--bad:#f08a70;--ok:#72c693}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}
+h1{font-size:20px;margin:4px 0 12px}h2{font-size:15px;margin:18px 0 8px;color:var(--acc)}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+button.d{color:var(--bad)}button:disabled{opacity:.5}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat,.row,.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stat span{font-size:12px;color:var(--mut)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.bar input{flex:1;min-width:180px}.bar select{width:auto}
+.row{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;width:100%;text-align:start}
+.row small{display:block;color:var(--mut)}.due{color:var(--bad);font-weight:600;white-space:nowrap}.paid{color:var(--ok);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.rx{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:340px;direction:ltr}
+th{font-size:12px;color:var(--mut);padding:3px}td{padding:3px}td input{text-align:center;padding:8px 2px;direction:ltr}
+.pay{display:flex;gap:8px;margin-bottom:6px}.act{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+#msg{color:var(--mut);margin:8px 0}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(160deg,#0f1b30,#1f3a5f);color:#fff;border-radius:16px;padding:16px}
+header h1{margin:0}header small{opacity:.75}header button{background:#ffffff1f;border-color:#ffffff40;color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 0}
+nav button{padding:6px 0;font-size:12px;border-radius:12px;min-width:0}nav i{display:block;font-style:normal;font-size:18px}
+nav button[aria-current=page]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.stats{grid-template-columns:repeat(2,1fr)!important}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)!important}}
+.stat i{font-style:normal;font-size:20px;display:block}.stat b{font-size:26px!important}.stat span{font-size:13px;color:var(--mut)}
+.wide{width:100%;margin-top:8px;padding:13px}
+.tag{display:inline-block;font-size:12px;border-radius:99px;padding:1px 10px;border:1px solid currentColor;margin-inline-start:8px}
+.wait{color:#d9772b}.ready{color:var(--ok)}.done{color:var(--mut)}
+</style></head><body>
+<form id="login" class="box" style="max-width:340px;margin:60px auto" hidden><h1 dir="ltr">👓 Optic Montazah</h1>
+<label>Email<input id="em" type="email" required autocomplete="username" dir="ltr"></label>
+<label>Mot de passe<input id="pw" type="password" required autocomplete="current-password" dir="ltr"></label>
+<div class="act"><button class="p">دخول / Connexion</button></div><p id="lerr" class="due" style="white-space:normal"></p></form>
+<main hidden>
+<header><div><h1 dir="ltr">👓 Optic Montazah</h1><small><span data-fr="Gestion professionnelle">تسيير احترافي لمحل البصريات</span></small></div><button type="button" id="lang">Français</button></header>
+<button type="button" id="out" style="margin-top:6px;font-size:12px;padding:4px 10px">خروج / Déconnexion</button>
+<nav><button type="button" data-v="home"><i>🏠</i><span data-fr="Accueil">الرئيسية</span></button><button type="button" data-v="clients"><i>👥</i><span data-fr="Clients">الزبناء</span></button><button type="button" data-v="list"><i>📋</i><span data-fr="Commandes">الطلبيات</span></button><button type="button" data-v="stock"><i>📦</i><span data-fr="Stock">الستوك</span></button><button type="button" data-v="money"><i>💳</i><span data-fr="Paiements">الأداءات</span></button></nav>
+<div id="msg">كيتحمل…</div>
+<section id="home"><h2><span data-fr="Tableau de bord">لوحة التحكم</span></h2><div class="stats"><div class="stat"><i>👥</i><b id="hC">0</b><span data-fr="Clients enregistrés">الزبناء المسجلين</span></div><div class="stat"><i>📋</i><b id="sN">0</b><span data-fr="Commandes">الطلبيات</span></div><div class="stat"><i>🕒</i><b id="hW">0</b><span data-fr="En cours">فالتحضير</span></div><div class="stat"><i>💰</i><b id="sR">0</b><span data-fr="Reste à encaisser">الباقي للخلاص (DH)</span></div><div class="stat"><i>✅</i><b id="hR">0</b><span data-fr="Prêtes à livrer">واجدة للتسليم</span></div><div class="stat"><i>💵</i><b id="sP">0</b><span data-fr="Total encaissé">المداخيل الكلية (DH)</span></div><div class="stat"><i>📅</i><b id="hD">0</b><span data-fr="Encaissé aujourd’hui">مداخيل اليوم (DH)</span></div><div class="stat"><i>⚠️</i><b id="hL">0</b><span data-fr="Stock faible">سلعة قربات تسالي</span></div></div><h2><span data-fr="Derniers clients">آخر الزبناء</span></h2><div id="last"></div><button type="button" class="p wide" id="add2"><span data-fr="+ Nouveau client">+ زبون جديد</span></button></section>
+<section id="clients" hidden><div class="bar"><input id="qc" data-ph="Nom ou téléphone" placeholder="قلب بالاسم ولا الرقم"></div><div id="crows"></div></section>
+<section id="stock" hidden><form id="sform" class="box"><div class="grid"><label><span data-fr="Article">السلعة</span><input name="name" required></label><label><span data-fr="Catégorie">الصنف</span><select name="cat"><option value="frame" data-fr="Monture">إطار</option><option value="glass" data-fr="Verre">زجاج</option><option value="lens" data-fr="Lentilles">عدسات لاصقة</option><option value="other" data-fr="Autre">أخرى</option></select></label><label><span data-fr="Quantité">الكمية</span><input name="qty" type="number" min="0" required></label><label><span data-fr="Seuil d’alerte">تنبيه إلا وصلات ل</span><input name="min" type="number" min="0" value="2"></label><label><span data-fr="Prix de vente (DH)">ثمن البيع (DH)</span><input name="price" type="number" min="0" step="0.01"></label></div><div class="act"><button class="p"><span data-fr="Enregistrer l’article">حفظ السلعة</span></button><button type="reset"><span data-fr="Annuler">إلغاء</span></button><button type="button" class="d" id="sdel" hidden><span data-fr="Supprimer (2 fois)">مسح (برك 2 مرات)</span></button></div></form><div id="srows" style="margin-top:12px"></div></section>
+<section id="money" hidden><h2><span data-fr="Historique des paiements">سجل الدفعات</span></h2><div id="prows"></div></section>
+<section id="list" hidden>
+ <div class="bar">
+  <input id="q" data-ph="Nom, téléphone ou médecin" placeholder="قلب بالاسم ولا الرقم ولا الطبيب">
+  <select id="f"><option value="" data-fr="Tous">كلشي</option><option value="due" data-fr="Avec reste à payer">لي باقي عليهم الخلاص</option><option value="wait" data-fr="Non livrés">مازال ما تسلمش</option></select>
+  <button class="p" id="add"><span data-fr="+ Nouveau client">+ زبون جديد</span></button>
+  <button id="exp"><span data-fr="Copier une sauvegarde">نسخ نسخة احتياطية</span></button>
+ </div>
+ <div id="rows"></div>
+</section>
+<form id="form" hidden class="box">
+ <h2 style="margin-top:0"><span data-fr="Informations du client">معلومات الزبون</span></h2>
+ <div class="grid">
+  <label><span data-fr="Nom complet">الاسم الكامل</span><input name="name" required></label>
+  <label><span data-fr="Téléphone">رقم الهاتف</span><input name="phone" type="tel" inputmode="tel"></label>
+  <label><span data-fr="Médecin">اسم الطبيب</span><input name="doctor"></label>
+  <label><span data-fr="Date">التاريخ</span><input name="date" type="date"></label>
+ </div>
+ <h2><span data-fr="Correction (lunettes)">قياس النظر (النظارات)</span></h2><div class="rx" id="g"></div>
+ <div class="grid">
+  <label><span data-fr="Monture">الإطار (Monture)</span><input name="frame"></label>
+  <label><span data-fr="Verres">نوع الزجاج (Verres)</span><input name="glass"></label>
+ </div>
+ <h2><span data-fr="Lentilles de contact">قياس العدسات اللاصقة</span></h2><div class="rx" id="l"></div>
+ <label><span data-fr="Type / marque de lentilles">نوع / ماركة العدسات</span><input name="lensType"></label>
+ <h2><span data-fr="Paiement (DH)">الحساب (DH)</span></h2>
+ <div class="grid">
+  <label><span data-fr="Prix">الثمن</span><input name="price" type="number" min="0" step="0.01" inputmode="decimal"></label>
+  <label><span data-fr="Total payé">مجموع ما تخلص</span><input name="paid" readonly tabindex="-1"></label>
+  <label><span data-fr="Reste">الباقي</span><input id="rest" readonly tabindex="-1"></label>
+  <label><span data-fr="État">الحالة</span><select name="status"><option value="wait" data-fr="En préparation">فالتحضير</option><option value="ready" data-fr="Prêt">واجد</option><option value="done" data-fr="Livré">تسلم</option></select></label>
+ </div>
+ <h2><span data-fr="Suivi des paiements (avance et versements)">تتبع الدفعات (التسبيق والباقي)</span></h2>
+ <div id="pays"></div><button type="button" id="addPay"><span data-fr="+ Ajouter un paiement">+ زيد دفعة</span></button>
+ <label style="margin-top:10px"><span data-fr="Remarques">ملاحظات</span><textarea name="notes" rows="2"></textarea></label>
+ <div class="act"><button type="button" id="receipt"><span data-fr="Reçu (image à imprimer)">وصل الطباعة</span></button><button class="p" id="save"><span data-fr="Enregistrer">حفظ</span></button><button type="button" id="back"><span data-fr="Retour">رجوع</span></button><button type="button" class="d" id="del" hidden>مسح</button></div>
+</form>
+<div id="rbox" hidden class="box"><p id="rnote"></p><img id="rimg" alt="reçu" style="max-width:100%;border:1px solid var(--line)"></div>
+<textarea id="csv" hidden rows="6" readonly dir="ltr"></textarea>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $=s=>document.querySelector(s),form=$('#form');
+const G=['SPH','CYL','AXE','ADD','EP'],L=['SPH','CYL','AXE','BC','DIA'];
+function table(el,p,cols){el.innerHTML='<table><tr><th></th>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr>'+['OD','OG'].map(e=>`<tr><th>${e}</th>`+cols.map(c=>`<td><input name="${p}_${e}_${c}" aria-label="${p==='g'?'نظارات':'عدسات'} ${e} ${c}" autocomplete="off"></td>`).join('')+'</tr>').join('')+'</table>'}
+table($('#g'),'g',G);table($('#l'),'l',L);
+let col,all=[],cur=null,delArm=false,lang='ar';
+try{lang=localStorage.getItem('lang')==='fr'?'fr':'ar'}catch(x){}
+const T=(a,f)=>lang==='fr'?f:a;
+const ST=()=>({wait:T('فالتحضير','En préparation'),ready:T('واجد','Prêt'),done:T('تسلم','Livré')});
+function setLang(){const h=document.documentElement;h.lang=lang;h.dir=lang==='fr'?'ltr':'rtl';
+ for(const e of document.querySelectorAll('[data-fr]')){e.dataset.ar??=e.textContent;e.textContent=T(e.dataset.ar,e.dataset.fr)}
+ const q=$('#q');q.dataset.ar??=q.placeholder;q.placeholder=T(q.dataset.ar,q.dataset.ph);
+ $('#lang').textContent=T('Français','العربية');$('#msg').textContent='';renderAll()}
+const money=n=>(Math.round(n*100)/100).toLocaleString('fr-MA');
+const rest=c=>(+c.price||0)-(+c.paid||0);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function el(t,cls,txt){const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+let stock=[],scol=null,sid=null,view='home';
+function go(v){view=v;show(false);renderAll()}
+function orderRow(c){const b=el('button','row'),i=el('div'),e=el('div');b.type='button';const st=c.status||'wait';
+ i.append(el('strong','',c.name),el('span','tag '+st,ST()[st]),el('small','',[c.phone,c.doctor&&T('د. ','Dr ')+c.doctor,c.date].filter(Boolean).join(' · ')));
+ e.append(el('div',rest(c)>0?'due':'paid',rest(c)>0?T('باقي ','Reste ')+money(rest(c))+' DH':T('خالص','Payé')),el('small','',T('المجموع ','Total ')+money(+c.price||0)+' DH'));
+ b.append(i,e);b.onclick=()=>open(c);return b}
+const byDate=()=>[...all].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id)));
+const empty=(box,a,f)=>{if(!box.children.length)box.append(el('p','',T(a,f)))};
+const allPays=()=>all.flatMap(c=>(c.payments||(+c.paid?[{date:c.date,amount:+c.paid}]:[])).map(p=>({...p,c}))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+function renderAll(){
+ render();
+ const groups=new Map();for(const c of byDate()){const k=(c.phone||'').replace(/\D/g,'')||(c.name||'').trim().toLowerCase();const key=k+'|'+(c.name||'').trim().toLowerCase();(groups.get(key)||groups.set(key,[]).get(key)).push(c)}
+ $('#hC').textContent=groups.size;
+ $('#hW').textContent=all.filter(c=>(c.status||'wait')==='wait').length;
+ $('#hR').textContent=all.filter(c=>c.status==='ready').length;
+ $('#hD').textContent=money(allPays().filter(p=>p.date===today()).reduce((n,p)=>n+p.amount,0));
+ $('#hL').textContent=stock.filter(x=>+x.qty<=+x.min).length;
+ const l=$('#last');l.textContent='';byDate().slice(0,5).forEach(c=>l.append(orderRow(c)));empty(l,'مازال ما كاين حتى زبون.','Aucun client.');
+ const q=$('#qc').value.trim().toLowerCase(),cb=$('#crows');cb.textContent='';
+ for(const g of groups.values()){const c=g[0];if(!(c.name+' '+c.phone).toLowerCase().includes(q))continue;
+  const d=el('div','box');d.style.marginBottom='8px';const due=g.reduce((n,o)=>n+Math.max(0,rest(o)),0);
+  const n=el('button','p',T('+ طلبية جديدة','+ Nouvelle commande'));n.type='button';n.onclick=()=>{open(null);form.name.value=c.name;form.phone.value=c.phone||'';form.doctor.value=c.doctor||''};
+  d.append(el('strong','',c.name),el('div','',[c.phone,g.length+' '+T('طلبية','commande(s)'),due>0&&T('باقي ','Reste ')+money(due)+' DH'].filter(Boolean).join(' · ')));
+  g.forEach(o=>{const r=orderRow(o);r.style.marginTop='8px';d.append(r)});d.append(n);cb.append(d)}
+ empty(cb,'ما لقينا والو.','Aucun résultat.');
+ const sb=$('#srows');sb.textContent='';const CAT={frame:T('إطار','Monture'),glass:T('زجاج','Verre'),lens:T('عدسات لاصقة','Lentilles'),other:T('أخرى','Autre')};
+ for(const x of [...stock].sort((a,b)=>a.name.localeCompare(b.name))){const b=el('button','row'),i=el('div');b.type='button';
+  i.append(el('strong','',x.name),el('small','',CAT[x.cat]+' · '+money(+x.price||0)+' DH'));
+  b.append(i,el('span',+x.qty<=+x.min?'due':'paid',T('الكمية: ','Qté : ')+x.qty));
+  b.onclick=()=>{sid=x.id;$('#sdel').hidden=false;delete $('#sdel').dataset.arm;for(const k of ['name','cat','qty','min','price'])$('#sform').elements.namedItem(k).value=x[k]??'';scrollTo(0,0)};sb.append(b)}
+ empty(sb,'الستوك خاوي. زيد أول سلعة.','Stock vide. Ajoutez un article.');
+ const pb=$('#prows');pb.textContent='';
+ for(const p of allPays()){const b=el('button','row'),i=el('div');b.type='button';i.append(el('strong','',p.c.name),el('small','',p.date));b.append(i,el('span','paid',money(p.amount)+' DH'));b.onclick=()=>open(p.c);pb.append(b)}
+ empty(pb,'مازال ما كاين حتى أداء.','Aucun paiement.')}
+function render(){
+ $('#sN').textContent=all.length;
+ $('#sP').textContent=money(all.reduce((s,c)=>s+(+c.paid||0),0));
+ $('#sR').textContent=money(all.reduce((s,c)=>s+Math.max(0,rest(c)),0));
+ const q=$('#q').value.trim().toLowerCase(),f=$('#f').value,box=$('#rows');box.textContent='';
+ const shown=all.filter(c=>[c.name,c.phone,c.doctor].join(' ').toLowerCase().includes(q)&&(f!=='due'||rest(c)>0)&&(f!=='wait'||c.status!=='done')).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(!shown.length)box.append(el('p','',all.length?T('ما لقينا والو.','Aucun résultat.'):T('مازال ما كاين حتى زبون. برك على «زبون جديد».','Aucun client. Touchez « Nouveau client ».')));
+ shown.forEach(c=>box.append(orderRow(c)))
+}
+const pays=()=>[...$('#pays').children].map(d=>({date:d.children[0].value,amount:+d.children[1].value||0})).filter(p=>p.amount);
+function payRow(p){const d=el('div','pay'),a=el('input'),m=el('input'),x=el('button','d','✕');
+ a.type='date';a.value=p.date||'';a.setAttribute('aria-label','date');m.type='number';m.min=0;m.step='0.01';m.inputMode='decimal';m.value=p.amount||'';m.placeholder='DH';m.setAttribute('aria-label','DH');
+ x.type='button';x.onclick=()=>{d.remove();calc()};d.append(a,m,x);$('#pays').append(d)}
+const calc=()=>{const s=pays().reduce((n,p)=>n+p.amount,0);form.paid.value=Math.round(s*100)/100;$('#rest').value=money((+form.price.value||0)-s)};
+function show(v){form.hidden=!v;for(const n of ['home','clients','list','stock','money'])$('#'+n).hidden=v||n!==view;
+ for(const b of document.querySelectorAll('nav button'))b.toggleAttribute('aria-current',false),b.dataset.v===view&&b.setAttribute('aria-current','page');$('#csv').hidden=true;$('#rbox').hidden=true;scrollTo(0,0)}
+function open(c){cur=c;form.reset();delArm=false;$('#del').textContent=T('مسح','Supprimer');$('#pays').textContent='';$('#del').hidden=!c;
+ if(c)for(const [k,v] of Object.entries(c)){const i=form.elements.namedItem(k);if(i)i.value=v}else form.date.value=today();
+ for(const p of c?.payments||(+c?.paid?[{date:c.date,amount:+c.paid}]:[{date:today()}]))payRow(p);
+ calc();$('#msg').textContent='';show(true)}
+$('#addPay').onclick=()=>payRow({date:today()});
+$('#lang').onclick=()=>{lang=T('fr','ar');try{localStorage.setItem('lang',lang)}catch(x){}setLang();if(!form.hidden)$('#del').textContent=T('مسح','Supprimer')};
+$('#add').onclick=()=>open(null);$('#back').onclick=()=>show(false);
+$('#q').oninput=$('#f').onchange=render;$('#qc').oninput=renderAll;$('#add2').onclick=()=>open(null);
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.dataset.v);
+const sf=$('#sform');sf.onreset=()=>{sid=null;$('#sdel').hidden=true;delete $('#sdel').dataset.arm};
+$('#sdel').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;return}try{await scol.doc(sid).delete();sf.reset()}catch(x){fail()}};
+sf.onsubmit=async e=>{e.preventDefault();if(!scol)return fail();const id=sid||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ try{await scol.doc(id).set(Object.fromEntries(new FormData(sf)));sf.reset();$('#msg').textContent=T('تحفظ ✓','Enregistré ✓')}catch(x){fail()}};form.oninput=calc;
+const fail=()=>$('#msg').textContent=T('ما تحفظش. تأكد من الأنترنيت ومن أنك داخل بالحساب وعاود.','Échec. Vérifiez la connexion et votre compte, puis réessayez.');
+form.onsubmit=async e=>{e.preventDefault();if(!col)return fail();$('#save').disabled=true;
+ calc();const d=Object.fromEntries(new FormData(form));d.payments=pays();
+ const id=cur?cur.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ cur={...d,id};
+ try{await col.doc(id).set(d);show(false);$('#msg').textContent=T('تحفظ ✓','Enregistré ✓')}catch(x){fail()}
+ $('#save').disabled=false};
+$('#del').onclick=async()=>{if(!delArm){delArm=true;$('#del').textContent=T('برك مرة أخرى باش تمسح','Touchez encore pour supprimer');return}
+ try{await col.doc(cur.id).delete();show(false)}catch(x){fail()}};
+$('#exp').onclick=async()=>{const keys=['date','name','phone','doctor','price','paid','status','frame','glass','lensType','notes'];
+ keys.push('payments');
+ for(const [p,cs] of [['g',G],['l',L]])for(const e of ['OD','OG'])for(const c of cs)keys.push(`${p}_${e}_${c}`);
+ const cell=v=>{let s=String(v??'').replace(/[\t\r\n]+/g,' ');return /^[=@]/.test(s)?"'"+s:s};
+ const t=[keys.join('\t'),...all.map(c=>keys.map(k=>cell(k==='payments'?(c.payments||[]).map(p=>p.date+': '+p.amount).join('; '):c[k])).join('\t'))].join('\n');
+ try{await navigator.clipboard.writeText(t);$('#msg').textContent=T('تنسخ ✓ لصقو ف Excel','Copié ✓ Collez dans Excel')}catch(x){const a=$('#csv');a.hidden=false;a.value=t;a.select()}};
+function drawReceipt(d,ps){const c=document.createElement('canvas'),W=800;c.width=W;c.height=1100+ps.length*34;
+ const x=c.getContext('2d'),rtl=lang==='ar';x.fillStyle='#fff';x.fillRect(0,0,W,c.height);x.fillStyle='#000';x.strokeStyle='#999';let y=60;
+ const txt=(s,px,al,size=24,b='',dir=rtl?'rtl':'ltr')=>{x.direction=dir;x.textAlign=al;x.font=`${b} ${size}px Tahoma,Arial,sans-serif`;x.fillText(s,px,y,W-80)};
+ const start=rtl?W-40:40,end=rtl?40:W-40,SA=rtl?'right':'left',EA=rtl?'left':'right';
+ const line=(k,v,b)=>{txt(k,start,SA,24,b);txt(String(v??''),end,EA,24,b,/[\u0600-\u06ff]/.test(v)?'rtl':'ltr');y+=34};
+ const sep=()=>{y-=14;x.beginPath();x.moveTo(40,y);x.lineTo(W-40,y);x.stroke();y+=36};
+ txt('Optic Montazah',W/2,'center',40,'bold','ltr');y+=40;txt(T('وصل','Reçu'),W/2,'center',26);y+=45;sep();
+ line(T('الزبون','Client'),d.name,'bold');line(T('الهاتف','Téléphone'),d.phone);line(T('الطبيب','Médecin'),d.doctor);line(T('التاريخ','Date'),d.date);sep();
+ const rx=(title,p,cols)=>{if(!['OD','OG'].some(e=>cols.some(k=>d[`${p}_${e}_${k}`])))return;txt(title,start,SA,24,'bold');y+=36;
+  const w=(W-80)/(cols.length+1);for(const row of ['','OD','OG']){txt(row,40+w/2,'center',22,'bold','ltr');cols.forEach((k,i)=>txt(row?d[`${p}_${row}_${k}`]||'-':k,40+w*(i+1.5),'center',22,row?'':'bold','ltr'));y+=34}sep()};
+ rx(T('قياس النظر','Correction'),'g',G);rx(T('العدسات اللاصقة','Lentilles'),'l',L);
+ for(const [k,v] of [[T('الإطار','Monture'),d.frame],[T('الزجاج','Verres'),d.glass],[T('العدسات','Lentilles'),d.lensType]])if(v)line(k,v);
+ line(T('الثمن','Prix'),money(+d.price||0)+' DH','bold');ps.forEach((p,i)=>line(T('دفعة ','Paiement ')+(i+1)+' — '+p.date,money(p.amount)+' DH'));
+ line(T('مجموع ما تخلص','Total payé'),money(+d.paid||0)+' DH');line(T('الباقي','Reste'),money(rest(d))+' DH','bold');y+=30;txt(T('شكرا على ثقتكم','Merci de votre confiance'),W/2,'center',22);
+ const out=document.createElement('canvas');out.width=W;out.height=y+40;out.getContext('2d').drawImage(c,0,0);return out}
+let dl=null;
+$('#receipt').onclick=()=>{calc();const cv=drawReceipt(Object.fromEntries(new FormData(form)),pays());
+ $('#rimg').src=cv.toDataURL('image/png');$('#rbox').hidden=false;
+ const hint=()=>$('#rnote').textContent=T('ورك على الصورة (أو كليك يمين) وسجلها، ومن بعد طبعها.','Appui long (ou clic droit) sur l’image pour l’enregistrer, puis imprimez-la.');
+ hint();$('#rbox').scrollIntoView();
+ const k=document.createElement('a');k.href=$('#rimg').src;k.download='recu-optic-montazah.png';k.click()};
+firebase.initializeApp({apiKey:"AIzaSyBydHPBx6y3HUrodifr1hYumOd1ZAZEja8",authDomain:"optic-montazah.firebaseapp.com",projectId:"optic-montazah",storageBucket:"optic-montazah.firebasestorage.app",messagingSenderId:"7899411539",appId:"1:7899411539:web:bbd868c67c014e9392c2a6"});
+const auth=firebase.auth(),db=firebase.firestore();let subs=[];
+const denied=()=>$('#msg').textContent=T('ما عندكش الصلاحية ولا ما كاينش الأنترنيت. راجع Rules.','Accès refusé ou pas de connexion. Vérifiez les règles.');
+$('#login').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';try{await auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value)}catch(x){$('#lerr').textContent='Email / mot de passe ? ('+x.code+')'}};
+$('#out').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{subs.forEach(f=>f());subs=[];$('#login').hidden=!!u;$('main').hidden=!u;
+ if(!u){all=[];stock=[];$('#pw').value='';renderAll();return}
+ col=db.collection('clients');scol=db.collection('stock');
+ subs.push(col.onSnapshot(s=>{all=s.docs.map(d=>({...d.data(),id:d.id}));$('#msg').textContent='';renderAll()},denied));
+ subs.push(scol.onSnapshot(s=>{stock=s.docs.map(d=>({...d.data(),id:d.id}));renderAll()},denied))});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+setLang();show(false);
+</script></body></html>
